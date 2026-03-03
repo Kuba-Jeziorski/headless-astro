@@ -1,0 +1,33 @@
+---
+interface Post {
+	title: {rendered: string},
+	content: {rendered: string},
+	slug: string
+}
+
+
+export async function getStaticPaths() {
+	const baseUrl = import.meta.env.PUBLIC_WP_API_URL;
+	
+	const res = await fetch(`${baseUrl}/posts`);
+  const posts: Post[] = await res.json();
+
+	return posts.map(post => ({
+		params: {slug: post.slug},
+		props: {post}
+	}))
+}
+
+const {post} = Astro.props as {post: Post}
+
+---
+
+<html>
+	<head>
+		<title>{post.title.rendered}</title>
+	</head>
+  <body>
+    <h1 set:html={post.title.rendered} />
+    <div set:html={post.content.rendered} />
+  </body>
+</html>

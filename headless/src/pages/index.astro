@@ -1,0 +1,29 @@
+---
+
+interface Post {
+	title: {rendered: string},
+	content: {rendered: string},
+	slug: string
+}
+
+const baseUrl = import.meta.env.PUBLIC_WP_API_URL;
+
+const res = await fetch(`${baseUrl}/posts`);
+const posts: Post[] = await res.json();
+---
+
+<html>
+  <body>
+    <h1>Blog</h1>
+
+    <ul>
+      {posts.map(post => (
+        <li>
+          <a href={`/post/${post.slug}`}>
+            {post.title.rendered}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </body>
+</html>
