@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageContent from '../components/PageContent.astro';
+import { fetchPages } from '../lib/wordpress';
+import type { WpPage } from '../lib/wordpress';
+
+export async function getStaticPaths() {
+	const baseUrl = import.meta.env.PUBLIC_WP_API_URL;
+	if (!baseUrl) return [];
+
+	const pages: WpPage[] = await fetchPages(100);
+
+	return pages.map((page) => ({
+		params: { slug: page.slug },
+		props: { page },
+	}));
+}
+
+// Astro.props contains whatever you returned in getStaticPaths().props (here only { page }).
+// Add more keys in the props object above if you need to pass more data to this page.
+const { page } = Astro.props;
+---
+
+<Layout>
+	<PageContent page={page} />
+</Layout>

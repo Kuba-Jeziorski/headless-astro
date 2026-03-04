@@ -1,0 +1,27 @@
+---
+import type { WpPage } from '../lib/wordpress';
+import type { PageTypeComponent } from '../constants/types';
+import HomepageContent from './HomepageContent.astro';
+import ContactContent from './ContactContent.astro';
+
+interface Props {
+	page: WpPage;
+}
+
+const { page } = Astro.props;
+const pageType = page.acf?.page_type ?? '';
+
+const pageTypeComponents: Record<string, PageTypeComponent> = {
+	'Homepage': HomepageContent,
+	'Contact page': ContactContent,
+};
+
+const PageComponent = pageTypeComponents[pageType];
+---
+
+{PageComponent ? <PageComponent page={page} /> : (
+	<article class="max-w-4xl mx-auto p-6">
+		<h1 set:html={page.acf?.title ?? page.title.rendered} />
+		<div class="[&_h2]:mt-6" set:html={page.content.rendered} />
+	</article>
+)}

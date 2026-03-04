@@ -1,0 +1,16 @@
+---
+import type { WpPage } from '../lib/wordpress';
+
+interface Props {
+	page: WpPage;
+}
+
+const { page } = Astro.props;
+
+const title = page.acf?.homepage?.title ?? "";
+---
+
+<article class="max-w-4xl mx-auto p-6">
+	<h1>{title || page.title.rendered}</h1>
+	<div class="[&_h2]:mt-6" set:html={page.content.rendered} />
+</article>

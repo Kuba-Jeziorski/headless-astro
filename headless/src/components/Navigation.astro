@@ -1,0 +1,32 @@
+---
+import { fetchAcfOptions } from '../lib/wordpress';
+import type { NavItem } from '../lib/wordpress';
+
+const options = await fetchAcfOptions();
+const items: NavItem[] = options.navigation ?? [];
+
+function getItemLabel(item: NavItem): string {
+	return item.label ?? '';
+}
+
+function getItemUrl(item: NavItem): string {
+	return (typeof item.link === 'string' ? item.link : undefined) ?? '#';
+}
+---
+
+<nav class="p-4 h-20 px-6 border-b border-gray-200" aria-label="Main navigation">
+	<ul class="flex flex-wrap gap-4 gap-x-6 list-none m-0 p-0">
+		{items.map((item) => {
+			const label = getItemLabel(item);
+			const url = getItemUrl(item);
+			if (!label && !url) return null;
+			return (
+				<li>
+					<a class="text-gray-700 no-underline font-medium hover:text-gray-900" href={url}>
+						{label || url}
+					</a>
+				</li>
+			);
+		})}
+	</ul>
+</nav>

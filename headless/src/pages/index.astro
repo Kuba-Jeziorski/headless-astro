@@ -1,29 +1,22 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import PageContent from '../components/PageContent.astro';
+import { fetchPageByType } from '../lib/wordpress';
 
-interface Post {
-	title: {rendered: string},
-	content: {rendered: string},
-	slug: string
+let homepage = null;
+try {
+	homepage = await fetchPageByType('Homepage');
+} catch (_e) {
+	// API unreachable or error – show fallback so / still renders
 }
-
-const baseUrl = import.meta.env.PUBLIC_WP_API_URL;
-
-const res = await fetch(`${baseUrl}/posts`);
-const posts: Post[] = await res.json();
 ---
 
-<html>
-  <body>
-    <h1>Blog</h1>
-
-    <ul>
-      {posts.map(post => (
-        <li>
-          <a href={`/post/${post.slug}`}>
-            {post.title.rendered}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </body>
-</html>
+<Layout>
+	{homepage ? (
+		<PageContent page={homepage} />
+	) : (
+		<div class="max-w-4xl mx-auto p-6">
+			<p>No homepage configured. In WordPress, create a page, set its ACF "page_type" to "Homepage", and set it as the site front page.</p>
+		</div>
+	)}
+</Layout>
