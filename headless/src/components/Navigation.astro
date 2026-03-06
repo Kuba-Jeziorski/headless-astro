@@ -1,6 +1,7 @@
 ---
 import { fetchAcfOptions } from '../lib/wordpress';
 import type { NavItem } from '../lib/wordpress';
+import pageLogo from '../assets/page-logo.svg';
 
 const options = await fetchAcfOptions();
 const items: NavItem[] = options.navigation ?? [];
@@ -12,21 +13,32 @@ function getItemLabel(item: NavItem): string {
 function getItemUrl(item: NavItem): string {
 	return (typeof item.link === 'string' ? item.link : undefined) ?? '#';
 }
+
+const logoSrc = typeof pageLogo === 'string' ? pageLogo : pageLogo.src;
 ---
 
-<nav class="p-4 h-20 px-6 border-b border-gray-200" aria-label="Main navigation">
-	<ul class="flex flex-wrap gap-4 gap-x-6 list-none m-0 p-0">
+<nav class="w-full border-b border-neutral-800" aria-label="Main navigation">
+	<div class="max-w-7xl mx-auto flex items-center justify-between h-20">
+		<a href="/" class="shrink-0 flex items-center" aria-label="Home">
+			<img
+				src={logoSrc}
+				alt=""
+				class="h-8 w-auto invert brightness-0"
+			/>
+		</a>
+		<ul class="flex flex-wrap items-center gap-4 gap-x-6 list-none m-0 p-0 ml-auto">
 		{items.map((item) => {
 			const label = getItemLabel(item);
 			const url = getItemUrl(item);
 			if (!label && !url) return null;
 			return (
 				<li>
-					<a class="text-gray-700 no-underline font-medium hover:text-gray-900" href={url}>
+					<a class="text-gray-400 no-underline font-medium hover:text-white transition-colors" href={url}>
 						{label || url}
 					</a>
 				</li>
 			);
 		})}
 	</ul>
+	</div>
 </nav>

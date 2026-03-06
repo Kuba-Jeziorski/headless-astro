@@ -1,16 +1,209 @@
 ---
-import type { WpPage } from '../lib/wordpress';
+import type { WpPage, HomepageAcf, AcfLink, HomepageContactDetail } from '../lib/wordpress';
+import { fetchLogosOptions } from '../lib/wordpress';
+import heroBgGradient from '../assets/hero-bg-gradient.svg';
 
 interface Props {
 	page: WpPage;
 }
 
 const { page } = Astro.props;
+const homepage = page.acf?.homepage as HomepageAcf | undefined;
 
-const title = page.acf?.homepage?.title ?? "";
+const hero = homepage?.hero;
+const opening = homepage?.opening;
+const contact = homepage?.contact;
+const pageTitle = homepage?.title ?? page.title?.rendered ?? '';
+
+const { logos } = await fetchLogosOptions();
+
+function normalizeCta(cta: AcfLink | AcfLink[] | undefined): AcfLink | null {
+	if (!cta) return null;
+	return Array.isArray(cta) ? (cta[0] ?? null) : cta;
+}
+
+function getContactDetailValue(d: HomepageContactDetail): string | undefined {
+	if (d.data_type === 'Phone number') return d.phone_number;
+	if (d.data_type === 'Email address') return d.email_address;
+	if (d.data_type === 'Location') return d.location;
+	return undefined;
+}
 ---
 
-<article class="max-w-4xl mx-auto p-6">
-	<h1>{title || page.title.rendered}</h1>
-	<div class="[&_h2]:mt-6" set:html={page.content.rendered} />
+<article class="min-h-screen w-full">
+	{hero && (
+		<section
+			class="relative min-h-[70vh] flex flex-col justify-center py-20 bg-neutral-950 overflow-hidden"
+			style={hero.image?.url
+				? `background-image: url(${hero.image.url}); background-size: cover; background-position: center;`
+				: undefined}
+		>
+			{hero.image?.url && (
+				<div
+					class="absolute inset-0 z-0 pointer-events-none bg-cover bg-center"
+					aria-hidden="true"
+					style={`background-image: url(${typeof heroBgGradient === 'string' ? heroBgGradient : heroBgGradient.src});`}
+				/>
+				<div
+					class="absolute inset-0 z-0 pointer-events-none bg-black/25"
+					aria-hidden="true"
+				/>
+				<div
+					class="absolute left-0 top-0 w-full h-[30%] bg-linear-to-b from-black to-transparent z-0 pointer-events-none"
+				/>
+				<div
+					class="absolute left-0 top-0 w-full h-full bg-linear-to-br from-black via-black/80 to-black/70 z-0 pointer-events-none"
+				/>
+			)}
+			<div class="max-w-7xl mx-auto w-full relative z-10">
+				{hero.title && (
+					<h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
+						{hero.title}
+					</h1>
+				)}
+				{hero.description && (
+					<div
+						class="mt-6 text-lg md:text-xl text-white text-opacity-95 max-w-2xl [&_p]:mb-3 [&_p:last-child]:mb-0 [&_a]:text-orange-500 [&_a]:underline"
+						set:html={hero.description}
+					/>
+				)}
+				{normalizeCta(hero.cta) && (
+					<a
+						href={normalizeCta(hero.cta)!.url ?? '#'}
+						target={normalizeCta(hero.cta)!.target ?? undefined}
+						rel={normalizeCta(hero.cta)!.target === '_blank' ? 'noopener noreferrer' : undefined}
+						class="inline-block mt-8 px-8 py-4 bg-black text-white font-bold rounded-full hover:bg-neutral-800 transition-colors"
+					>
+						{normalizeCta(hero.cta)!.title ?? 'Zobacz'}
+					</a>
+				)}
+				</div>
+		</section>
+	)}
+
+		<section class="w-full bg-orange-600 py-8 px-6 md:px-12">
+			<div class="max-w-7xl mx-auto w-full flex flex-wrap items-center justify-center gap-x-12 gap-y-6 text-white font-medium">
+				{logos.length > 0 ? (
+					logos.map((logo) => (
+						<img
+							src={logo.url}
+							alt={logo.alt ?? ''}
+							class="h-8 max-h-10 max-w-[140px] w-auto object-contain object-center invert brightness-0"
+						/>
+					))
+				) : null}
+			</div>
+		</section>
+
+	{opening && (opening.title ?? opening.description) && (
+		<section class="w-full bg-neutral-950 px-6 py-16 md:py-24 md:px-12">
+			<div class="max-w-7xl mx-auto w-full">
+			<div class="max-w-3xl mx-auto text-center">
+				<span class="inline-block px-4 py-2 text-orange-500 border border-orange-500 rounded-full text-sm font-medium mb-6">
+					Lorem ipsum
+				</span>
+				{opening.title && (
+					<h2 class="text-3xl md:text-4xl font-bold text-white mb-6">
+						{opening.title}
+					</h2>
+				)}
+				{opening.description && (
+					<div
+						class="text-gray-400 space-y-3 [&_p]:leading-relaxed [&_a]:text-orange-500 [&_a]:underline"
+						set:html={opening.description}
+					/>
+				)}
+			</div>
+			{opening.columns && opening.columns.length > 0 && (
+				<div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+					{opening.columns.map((col) => {
+						const cta = normalizeCta(col.cta);
+						return (
+							<div class="bg-neutral-900 rounded-xl p-6 border border-neutral-800">
+								<div class="flex items-center gap-3 mb-4">
+									{col.icon?.url && (
+										<img src={col.icon.url} alt={col.icon.alt ?? col.title ?? ''} class="h-10 w-10 shrink-0 object-contain invert brightness-0" />
+									)}
+									{col.title && <h3 class="text-xl font-semibold text-white">{col.title}</h3>}
+								</div>
+								{col.description && (
+									<div
+										class="text-gray-400 text-sm [&_p]:mb-2 [&_p:last-child]:mb-0 [&_a]:text-orange-500"
+										set:html={col.description}
+									/>
+								)}
+								{cta && (
+									<a
+										href={cta.url ?? '#'}
+										target={cta.target ?? undefined}
+										rel={cta.target === '_blank' ? 'noopener noreferrer' : undefined}
+										class="inline-block mt-4 text-orange-500 font-medium hover:underline"
+									>
+										{cta.title ?? 'Więcej'}
+									</a>
+								)}
+							</div>
+						);
+					})}
+				</div>
+			)}
+			</div>
+		</section>
+	)}
+
+	{contact && (contact.title ?? contact.description ?? (contact.details && contact.details.length > 0)) && (
+		<section class="w-full bg-neutral-950 px-6 py-16 md:py-24 md:px-12 border-t border-neutral-800">
+			<div class="max-w-7xl mx-auto w-full">
+				{contact.title && (
+					<h2 class="text-3xl md:text-4xl font-bold text-white mb-6">
+						{contact.title}
+					</h2>
+				)}
+				{contact.description && (
+					<div
+						class="text-gray-400 mb-8 [&_p]:mb-3 [&_p:last-child]:mb-0 [&_a]:text-orange-500 [&_a]:underline"
+						set:html={contact.description}
+					/>
+				)}
+				{contact.display_details && contact.details && contact.details.length > 0 && (
+					<ul class="space-y-3">
+						{contact.details.map((d) => {
+							const value = getContactDetailValue(d);
+							const href = d.data_type === 'Email address' && value ? `mailto:${value}` : d.data_type === 'Phone number' && value ? `tel:${value}` : undefined;
+							const iconClass = "shrink-0 w-5 h-5 text-orange-500 [&_svg]:w-full [&_svg]:h-full";
+							return value ? (
+								<li class="flex items-center gap-3 text-orange-500 ">
+									<span class={iconClass} aria-hidden="true">
+										{d.data_type === 'Phone number' && (
+											<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>
+										)}
+										{d.data_type === 'Email address' && (
+											<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+										)}
+										{d.data_type === 'Location' && (
+											<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+										)}
+									</span>
+									{href ? (
+										<a href={href} class="text-orange-500 hover:underline">{value}</a>
+									) : (
+										<span>{value}</span>
+									)}
+								</li>
+							) : null;
+						})}
+					</ul>
+				)}
+			</div>
+		</section>
+	)}
+
+	{!hero && !opening && !contact && (
+		<section class="w-full px-6 py-12">
+			<div class="max-w-7xl mx-auto w-full">
+			<h1 class="text-3xl font-bold text-white mb-4">{pageTitle}</h1>
+			<div class="prose prose-invert [&_h2]:mt-6" set:html={page.content?.rendered ?? ''} />
+			</div>
+		</section>
+	)}
 </article>
